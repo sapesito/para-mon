@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para Mon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --azul-noche: #0b1526;
+      --azul-cielo: #162847;
+      --rojo-puerta: #7d1924;
+      --papel-crema: #faf3e6;
+      --dorado: #e8c068;
+      --blanco-nieve: #f2f5fa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at top, var(--azul-cielo) 0%, var(--azul-noche) 80%);
+      color: var(--blanco-nieve);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      padding: 3rem 1.2rem 4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* Lienzo de nieve */
+    #nieve {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header, main {
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      max-width: 600px;
+      margin-bottom: 2.5rem;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 0.7rem;
+    }
+
+    h1 span {
+      color: var(--dorado);
+      font-style: italic;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.85;
+      line-height: 1.6;
+    }
+
+/* Aseguramos que los banners queden por encima de la nieve */
+    .banner-estado, .boton-hoy {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Tarjeta de estado con cuenta regresiva */
+    .banner-estado {
+      background-color: rgba(125, 25, 36, 0.28); /* Rojo traslúcido sobre azul noche */
+      border: 1px solid rgba(232, 192, 104, 0.35);
+      border-radius: 14px;
+      padding: 1.1rem 1.4rem;
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .banner-icono {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background-color: rgba(232, 192, 104, 0.12);
+      border: 1px solid rgba(232, 192, 104, 0.3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .banner-info h3 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--blanco-nieve);
+      margin-bottom: 0.2rem;
+    }
+
+    .banner-info p {
+      font-size: 0.84rem;
+      opacity: 0.8;
+      line-height: 1.4;
+    }
+
+    .banner-stats {
+      font-size: 0.78rem;
+      color: var(--dorado);
+      margin-top: 0.4rem;
+      font-weight: 500;
+    }
+
+    /* Botón Ir al día de hoy */
+    .boton-hoy {
+      background-color: rgba(232, 192, 104, 0.14);
+      color: var(--blanco-nieve);
+      border: 1px solid rgba(232, 192, 104, 0.45);
+      padding: 0.55rem 1.25rem;
+      border-radius: 25px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-bottom: 2rem;
+      transition: all 0.25s ease;
+    }
+
+    .boton-hoy:hover {
+      background-color: var(--dorado);
+      color: var(--azul-noche);
+      font-weight: 600;
+    }
+
+    /* Destello dorado cuando el botón te lleva a la tarjeta del día */
+    .puerta.resaltada {
+      animation: destelloDorado 1.4s ease;
+    }
+
+    @keyframes destelloDorado {
+      0%, 100% { box-shadow: 0 0 0 rgba(232, 192, 104, 0); }
+      50% { box-shadow: 0 0 28px rgba(232, 192, 104, 0.9); transform: scale(1.04); }
+    }
+
+    /* La cuadrícula de 24 puertas */
+    #tablero {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+      width: 100%;
+      max-width: 840px;
+    }
+
+    @media (max-width: 480px) {
+      #tablero {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.8rem;
+      }
+    }
+
+    /* Cada puertita individual */
+    .puerta {
+      aspect-ratio: 4 / 3;
+      background-color: var(--rojo-puerta);
+      border: 1px solid rgba(232, 192, 104, 0.35);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.3s ease;
+      user-select: none;
+    }
+
+    .puerta-arriba {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .numero {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--dorado);
+    }
+
+    .etiqueta {
+      font-size: 0.65rem;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    /* Estados de la puerta */
+    .puerta.disponible {
+      border: 1.5px solid var(--dorado);
+      box-shadow: 0 0 15px rgba(232, 192, 104, 0.22);
+    }
+
+    .puerta.disponible:hover,
+    .puerta.abierta:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .puerta.abierta {
+      background-color: var(--papel-crema);
+      color: #261417;
+    }
+
+    .puerta.abierta .numero {
+      color: var(--rojo-puerta);
+    }
+
+    .puerta.bloqueada {
+      background-color: rgba(125, 25, 36, 0.35);
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Ventana emergente de la carta */
+    .fondo-carta {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 12, 22, 0.85);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 100;
+    }
+
+    .fondo-carta.activa {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .carta {
+      background-color: var(--papel-crema);
+      color: #261417;
+      max-width: 460px;
+      width: 100%;
+      padding: 2.2rem 1.8rem;
+      border-radius: 16px;
+      border: 2px solid var(--dorado);
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+      transform: scale(0.95);
+      transition: transform 0.3s ease;
+    }
+
+    .fondo-carta.activa .carta {
+      transform: scale(1);
+    }
+
+    .carta-dia {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--rojo-puerta);
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .carta-titulo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .carta-texto {
+      font-size: 1rem;
+      line-height: 1.75;
+      white-space: pre-line;
+      margin-bottom: 1.4rem;
+    }
+
+    .carta-extra {
+      font-size: 0.88rem;
+      font-style: italic;
+      color: #6b3e42;
+      border-top: 1px dashed rgba(125, 25, 36, 0.3);
+      padding-top: 0.9rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .boton-cerrar {
+      background-color: var(--rojo-puerta);
+      color: var(--blanco-nieve);
+      border: none;
+      padding: 0.7rem 1.7rem;
+      border-radius: 25px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .boton-cerrar:hover {
+      background-color: #5e111a;
+    }
+
+    /* Aviso flotante inferior */
+    .aviso {
+      position: fixed;
+      bottom: 24px;
+      background-color: var(--papel-crema);
+      color: var(--rojo-puerta);
+      border: 1px solid var(--dorado);
+      padding: 0.8rem 1.4rem;
+      border-radius: 30px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    .aviso.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="nieve"></canvas>
+
+  <header>
+    <h1>Calendario de Adviento para <span>Mon</span></h1>
+    <p>Un detallito con amor: diario hasta el 24 de diciembre.<br>Te ama tu Angelito.</p>
+  </header>
+
+
+ <!-- 1. Tarjeta de estado / cuenta regresiva -->
+  <section class="banner-estado">
+    <div class="banner-icono" id="bannerIcono">⏳</div>
+    <div class="banner-info">
+      <h3 id="bannerTitulo">Calculando días...</h3>
+      <p id="bannerDesc">Un detalle diario esperando por ti.</p>
+      <div class="banner-stats" id="bannerStats">0 de 24 puertas disponibles · 0 abiertas</div>
+    </div>
+  </section>
+
+  <!-- 2. Botón para saltar al día de hoy -->
+  <button class="boton-hoy" id="botonHoy">📍 Ir al día de hoy</button> 
+
+
+  <main id="tablero"></main>
+
+  <!-- Ventana emergente para leer el poema/mimo -->
+  <div class="fondo-carta" id="fondoCarta">
+    <div class="carta">
+      <div class="carta-dia" id="cartaDia">1 de diciembre</div>
+      <h2 class="carta-titulo" id="cartaTitulo">Título</h2>
+      <div class="carta-texto" id="cartaTexto">Aquí va el poema...</div>
+      <div class="carta-extra" id="cartaExtra"></div>
+      <button class="boton-cerrar" id="botonCerrar">Guardar en el corazón</button>
+    </div>
+  </div>
+
+  <!-- Aviso si intenta hacer trampa -->
+  <div class="aviso" id="aviso">Todavía no llega ese día, amor — sin hacer trampa ✨</div>
+
+  <script>
+    // 1. Interruptor de prueba (cámbialo a false antes de subirlo a GitHub)
+    const MODO_PRUEBA = false;
+
+    // 2. Tus 24 días (usa \n para hacer saltos de línea en tus poemas)
+    const regalos = [
+      { dia: 1, titulo: "Día 1", texto: "Ser de ti \n y asirme \n en tus corolas", extra: "Vale por un café del Oxxo con papita" },
+      { dia: 2, titulo: "Día 2", texto: "Poema del día 2...", extra: "" },
+      { dia: 3, titulo: "Día 3", texto: "Poema del día 3...", extra: "" },
+      { dia: 4, titulo: "Día 4", texto: "Poema del día 4...", extra: "" },
+      { dia: 5, titulo: "Día 5", texto: "Poema del día 5...", extra: "" },
+      { dia: 6, titulo: "Día 6", texto: "Poema del día 6...", extra: "" },
+      { dia: 7, titulo: "Día 7", texto: "Poema del día 7...", extra: "" },
+      { dia: 8, titulo: "Día 8", texto: "Poema del día 8...", extra: "" },
+      { dia: 9, titulo: "Día 9", texto: "Poema del día 9...", extra: "" },
+      { dia: 10, titulo: "Día 10", texto: "Poema del día 10...", extra: "" },
+      { dia: 11, titulo: "Día 11", texto: "Poema del día 11...", extra: "" },
+      { dia: 12, titulo: "Día 12", texto: "Poema del día 12...", extra: "" },
+      { dia: 13, titulo: "Día 13", texto: "Poema del día 13...", extra: "" },
+      { dia: 14, titulo: "Día 14", texto: "Poema del día 14...", extra: "" },
+      { dia: 15, titulo: "Día 15", texto: "Poema del día 15...", extra: "" },
+      { dia: 16, titulo: "Día 16", texto: "Poema del día 16...", extra: "" },
+      { dia: 17, titulo: "Día 17", texto: "Poema del día 17...", extra: "" },
+      { dia: 18, titulo: "Día 18", texto: "Poema del día 18...", extra: "" },
+      { dia: 19, titulo: "Día 19", texto: "Poema del día 19...", extra: "" },
+      { dia: 20, titulo: "Día 20", texto: "Poema del día 20...", extra: "" },
+      { dia: 21, titulo: "Día 21", texto: "Poema del día 21...", extra: "" },
+      { dia: 22, titulo: "Día 22", texto: "Poema del día 22...", extra: "" },
+      { dia: 23, titulo: "Día 23", texto: "Poema del día 23...", extra: "" },
+      { dia: 24, titulo: "Nochebuena", texto: "El último mimo del calendario...", extra: "Te amo, Mon." }
+    ];
+
+    // 3. Conectamos con el tablero HTML y la memoria del navegador
+    const tablero = document.getElementById('tablero');
+    const fondoCarta = document.getElementById('fondoCarta');
+    let abiertos = JSON.parse(localStorage.getItem('advientoMon')) || [];
+
+    // 4. Función que decide si un día ya se puede abrir
+    function sePuedeAbrir(dia) {
+      if (MODO_PRUEBA) return true;
+      const hoy = new Date();
+      return (hoy.getMonth() === 11 && hoy.getDate() >= dia);
+    }
+
+    // 5. Dibujamos las 24 puertas automáticamente
+    regalos.forEach(regalo => {
+      const puerta = document.createElement('div');
+      puerta.className = 'puerta';
+      puerta.id = `puerta-${regalo.dia}`;
+    
+      const disponible = sePuedeAbrir(regalo.dia);
+      const yaAbierta = abiertos.includes(regalo.dia);
+      let estadoTexto = 'Bloqueada';
+
+      if (yaAbierta) {
+        puerta.classList.add('abierta');
+        estadoTexto = 'Abierta';
+      } else if (disponible) {
+        puerta.classList.add('disponible');
+        estadoTexto = 'Abrir';
+      } else {
+        puerta.classList.add('bloqueada');
+      }
+
+      puerta.innerHTML = `
+        <div class="puerta-arriba">
+          <span class="numero">${regalo.dia}</span>
+          <span class="etiqueta">${estadoTexto}</span>
+        </div>
+      `;
+
+function actualizarBanner() {
+   const hoy = new Date();
+   const mes = hoy.getMonth(); // 10 = Noviembre, 11 = Diciembre
+   const dia = hoy.getDate();
+
+   const iconoEl = document.getElementById('bannerIcono');
+   const tituloEl = document.getElementById('bannerTitulo');
+   const descEl = document.getElementById('bannerDesc');
+   const statsEl = document.getElementById('bannerStats');
+
+   const disponibles = regalos.filter(r => sePuedeAbrir(r.dia)).length;
+
+   if (mes < 11) {
+     // Como noviembre tiene 30 días, si hoy es 28: 31 - 28 = 3 días para el 1 de dic
+     const faltan = 31 - dia;
+     iconoEl.textContent = "⏳";
+     tituloEl.textContent = `Faltan ${faltan} ${faltan === 1 ? 'día' : 'días'} para que empiece`;
+     descEl.textContent = "La primera puerta se abre el martes, 1 de diciembre. Vuelve ese día, Mon.";
+   } else if (mes === 11 && dia <= 24) {
+     iconoEl.textContent = "✨";
+     tituloEl.textContent = `Hoy es ${dia} de diciembre`;
+     descEl.textContent = `Ya puedes abrir la puertita ${dia} (y las anteriores si te faltó alguna).`;
+   } else {
+     iconoEl.textContent = "🎄";
+     tituloEl.textContent = "¡Todas las cartitas están disponibles!";
+     descEl.textContent = "Puedes volver a leer cualquiera de los 24 mimitos cuando quieras.";
+   }
+
+   statsEl.textContent = `${disponibles} de 24 puertas disponibles · ${abiertos.length} abiertas`;
+ }
+
+ // Ejecutamos la función al cargar la página
+ actualizarBanner();
+ document.getElementById('botonHoy').addEventListener('click', () => {
+   const hoy = new Date();
+   // Si es diciembre (1 al 24), va a ese día; si aún es noviembre, va al día 1
+   const diaObjetivo = (hoy.getMonth() === 11 && hoy.getDate() >= 1 && hoy.getDate() <= 24) ? hoy.getDate() : 1;
+   const tarjeta = document.getElementById(`puerta-${diaObjetivo}`);
+
+   if (tarjeta) {
+     tarjeta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+     tarjeta.classList.remove('resaltada');
+     void tarjeta.offsetWidth; // Reinicia la animación si le pica dos veces
+     tarjeta.classList.add('resaltada');
+   }
+ });
+
+      puerta.addEventListener('click', () => {
+        if (!disponible) {
+          const aviso = document.getElementById('aviso');
+          aviso.classList.add('visible');
+          setTimeout(() => aviso.classList.remove('visible'), 2500);
+          return;
+        }
+        document.getElementById('cartaDia').textContent = `${regalo.dia} de diciembre`;
+        document.getElementById('cartaTitulo').textContent = regalo.titulo;
+        document.getElementById('cartaTexto').textContent = regalo.texto;
+
+        const extraEl = document.getElementById('cartaExtra');
+        extraEl.textContent = regalo.extra;
+        extraEl.style.display = regalo.extra ? 'block' : 'none';
+
+        fondoCarta.classList.add('activa');
+
+        if (!abiertos.includes(regalo.dia)) {
+          abiertos.push(regalo.dia);
+          localStorage.setItem('advientoMon', JSON.stringify(abiertos));
+          puerta.classList.remove('disponible');
+          puerta.classList.add('abierta');
+          puerta.querySelector('.etiqueta').textContent = 'Abierta';
+        }
+      });
+
+      tablero.appendChild(puerta);
+    });
+
+    // 6. Cerrar la carta con el botón o dando clic fuera
+    document.getElementById('botonCerrar').addEventListener('click', () => {
+      fondoCarta.classList.remove('activa');
+    });
+
+    fondoCarta.addEventListener('click', (e) => {
+      if (e.target === fondoCarta) fondoCarta.classList.remove('activa');
+    });
+
+    // 7. Animación suave de nieve
+    const canvas = document.getElementById('nieve');
+    const ctx = canvas.getContext('2d');
+    let ancho, alto, copos;
+
+    function iniciarNieve() {
+      ancho = canvas.width = window.innerWidth;
+      alto = canvas.height = window.innerHeight;
+      copos = Array.from({ length: 50 }, () => ({
+        x: Math.random() * ancho,
+        y: Math.random() * alto,
+        r: Math.random() * 2 + 0.8,
+        velY: Math.random() * 0.5 + 0.2,
+        velX: (Math.random() - 0.5) * 0.25,
+        opacidad: Math.random() * 0.5 + 0.2
+      }));
+    }
+
+    function animarNieve() {
+      ctx.clearRect(0, 0, ancho, alto);
+      copos.forEach(c => {
+        c.y += c.velY;
+        c.x += c.velX;
+        if (c.y > alto) c.y = -5;
+        if (c.x > ancho) c.x = 0;
+        if (c.x < 0) c.x = ancho;
+
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(242, 245, 250, ${c.opacidad})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animarNieve);
+    }
+
+    window.addEventListener('resize', iniciarNieve);
+    iniciarNieve();
+    animarNieve();
+  </script>
+
+</body>
+</html>
+
