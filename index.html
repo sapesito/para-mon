@@ -44,7 +44,7 @@
       z-index: 0;
     }
 
-    header, main {
+    header, main, .banner-estado, .boton-hoy {
       position: relative;
       z-index: 1;
     }
@@ -52,7 +52,7 @@
     header {
       text-align: center;
       max-width: 600px;
-      margin-bottom: 2.5rem;
+      margin-bottom: 2.2rem;
     }
 
     h1 {
@@ -74,15 +74,9 @@
       line-height: 1.6;
     }
 
-/* Aseguramos que los banners queden por encima de la nieve */
-    .banner-estado, .boton-hoy {
-      position: relative;
-      z-index: 1;
-    }
-
     /* Tarjeta de estado con cuenta regresiva */
     .banner-estado {
-      background-color: rgba(125, 25, 36, 0.28); /* Rojo traslúcido sobre azul noche */
+      background-color: rgba(125, 25, 36, 0.28);
       border: 1px solid rgba(232, 192, 104, 0.35);
       border-radius: 14px;
       padding: 1.1rem 1.4rem;
@@ -264,6 +258,8 @@
       color: #261417;
       max-width: 460px;
       width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
       padding: 2.2rem 1.8rem;
       border-radius: 16px;
       border: 2px solid var(--dorado);
@@ -290,6 +286,21 @@
       font-family: 'Cormorant Garamond', serif;
       font-size: 2rem;
       margin-bottom: 1.1rem;
+    }
+
+    .carta-foto {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1.5px solid rgba(232, 192, 104, 0.6);
+      margin-bottom: 1.2rem;
+      display: none;
+    }
+
+    video.carta-foto {
+      object-fit: contain;
+      background-color: #0b1526;
     }
 
     .carta-texto {
@@ -357,8 +368,7 @@
     <p>Un detallito con amor: diario hasta el 24 de diciembre.<br>Te ama tu Angelito.</p>
   </header>
 
-
- <!-- 1. Tarjeta de estado / cuenta regresiva -->
+  <!-- 1. Tarjeta de estado / cuenta regresiva -->
   <section class="banner-estado">
     <div class="banner-icono" id="bannerIcono">⏳</div>
     <div class="banner-info">
@@ -369,8 +379,7 @@
   </section>
 
   <!-- 2. Botón para saltar al día de hoy -->
-  <button class="boton-hoy" id="botonHoy">📍 Ir al día de hoy</button> 
-
+  <button class="boton-hoy" id="botonHoy">📍 Ir al día de hoy</button>
 
   <main id="tablero"></main>
 
@@ -379,6 +388,8 @@
     <div class="carta">
       <div class="carta-dia" id="cartaDia">1 de diciembre</div>
       <h2 class="carta-titulo" id="cartaTitulo">Título</h2>
+      <img class="carta-foto" id="cartaFoto" src="" alt="Recuerdo" onerror="this.style.display='none'">
+      <video class="carta-foto" id="cartaVideo" controls playsinline></video>
       <div class="carta-texto" id="cartaTexto">Aquí va el poema...</div>
       <div class="carta-extra" id="cartaExtra"></div>
       <button class="boton-cerrar" id="botonCerrar">Guardar en el corazón</button>
@@ -386,38 +397,38 @@
   </div>
 
   <!-- Aviso si intenta hacer trampa -->
-  <div class="aviso" id="aviso">Todavía no llega ese día, amor — sin hacer trampa ✨</div>
+  <div class="aviso" id="aviso">Todavía no llega ese día amor, sin hacer trampita mi cielo</div>
 
   <script>
-    // 1. Interruptor de prueba (cámbialo a false antes de subirlo a GitHub)
-    const MODO_PRUEBA = false;
+    // 1. Interruptor de prueba (en false ya funciona con fechas reales)
+    const MODO_PRUEBA = true;
 
-    // 2. Tus 24 días (usa \n para hacer saltos de línea en tus poemas)
+    // 2. Tus 24 días (soporta fotos .jpg/.jpeg/.png y videos .mp4)
     const regalos = [
-      { dia: 1, titulo: "Día 1", texto: "Ser de ti \n y asirme \n en tus corolas", extra: "Vale por un café del Oxxo con papita" },
-      { dia: 2, titulo: "Día 2", texto: "Poema del día 2...", extra: "" },
-      { dia: 3, titulo: "Día 3", texto: "Poema del día 3...", extra: "" },
-      { dia: 4, titulo: "Día 4", texto: "Poema del día 4...", extra: "" },
-      { dia: 5, titulo: "Día 5", texto: "Poema del día 5...", extra: "" },
-      { dia: 6, titulo: "Día 6", texto: "Poema del día 6...", extra: "" },
-      { dia: 7, titulo: "Día 7", texto: "Poema del día 7...", extra: "" },
-      { dia: 8, titulo: "Día 8", texto: "Poema del día 8...", extra: "" },
-      { dia: 9, titulo: "Día 9", texto: "Poema del día 9...", extra: "" },
-      { dia: 10, titulo: "Día 10", texto: "Poema del día 10...", extra: "" },
-      { dia: 11, titulo: "Día 11", texto: "Poema del día 11...", extra: "" },
-      { dia: 12, titulo: "Día 12", texto: "Poema del día 12...", extra: "" },
-      { dia: 13, titulo: "Día 13", texto: "Poema del día 13...", extra: "" },
-      { dia: 14, titulo: "Día 14", texto: "Poema del día 14...", extra: "" },
-      { dia: 15, titulo: "Día 15", texto: "Poema del día 15...", extra: "" },
-      { dia: 16, titulo: "Día 16", texto: "Poema del día 16...", extra: "" },
-      { dia: 17, titulo: "Día 17", texto: "Poema del día 17...", extra: "" },
-      { dia: 18, titulo: "Día 18", texto: "Poema del día 18...", extra: "" },
-      { dia: 19, titulo: "Día 19", texto: "Poema del día 19...", extra: "" },
-      { dia: 20, titulo: "Día 20", texto: "Poema del día 20...", extra: "" },
-      { dia: 21, titulo: "Día 21", texto: "Poema del día 21...", extra: "" },
-      { dia: 22, titulo: "Día 22", texto: "Poema del día 22...", extra: "" },
-      { dia: 23, titulo: "Día 23", texto: "Poema del día 23...", extra: "" },
-      { dia: 24, titulo: "Nochebuena", texto: "El último mimo del calendario...", extra: "Te amo, Mon." }
+      { dia: 1, titulo: "Día 1", foto: "dia1.jpeg", texto: "Ser de ti \n y asirme \n en tus corolas \n\n¿Recuerdas las primeras florecitas que te di?", extra: "Vale por: un día de pelis románticas; solo dime qué día podemos estar solos de sol a luna, como nos gustaba" },
+      { dia: 2, titulo: "Día 2", foto: "dia2.jpeg", texto: "¿Recuerdas esa escapadita a Qro?\nQué hermoso tenerte acá ahora\n\nGracias por hacer de esta ciudad mi lugar favorito, ese día Qro fue mi favorita (solo ese día jaja)", extra: "Vale por: un abrazo de 5 minutos sin soltarte la próxima vez que nos veamos (por esos novios que duraron 1 mes lejos)." },
+      { dia: 3, titulo: "Día 3", foto: "dia3.jpeg", texto: "¿Recuerdas lo primero que horneamos juntos... \n lo mucho que nos tardamos, pero lo bien que la pasamos?", extra: "Vale por: hornear galletitas de navidad juntos" },
+      { dia: 4, titulo: "Día 4", foto: "dia4.jpeg", texto: "¿Recuerdas nuestra primera vez en el cine?\nApenas me atrevía a rozar tu mano y me moría de nervios por besarte.", extra: "Vale por: una salida al cine (tú escoges la película y yo las palomitas)." },
+      { dia: 5, titulo: "Día 5", foto: "dia5.jpeg", texto: "¿Recuerdas nuestro primer concierto juntos? \nEntre tanta gente yo preferí verte a ti cantando, feliz", extra: "Vale por: un concierto de tu artista favorito: Angelito" },
+      { dia: 6, titulo: "Día 6", foto: "dia6.jpeg", texto: "Me encanta cómo me miras cuando te tomo fotos.\nSé que te debo algo especial con mi cámara…", extra: "Vale por: una sesión de fotos en el spot de la ciudad que escojas.\n\nVe pensando el outfit." },
+      { dia: 7, titulo: "Día 7", foto: "dia7.jpg", texto: "Poema del día 7...", extra: "" },
+      { dia: 8, titulo: "Día 8", foto: "dia8.mp4", texto: "Tu forma de verme y de ver la vida me fascina.\nIluminas todo a tu alrededor.", extra: "Vale por: un día de manualidades en el que me enseñes a dibujar algo." },
+      { dia: 9, titulo: "Día 9", foto: "dia9.jpg", texto: "Poema del día 9...", extra: "" },
+      { dia: 10, titulo: "Día 10", foto: "dia10.jpg", texto: "Poema del día 10...", extra: "" },
+      { dia: 11, titulo: "Día 11", foto: "dia11.jpg", texto: "Poema del día 11...", extra: "" },
+      { dia: 12, titulo: "Día 12", foto: "dia12.jpg", texto: "Poema del día 12...", extra: "" },
+      { dia: 13, titulo: "Día 13", foto: "dia13.jpg", texto: "Poema del día 13...", extra: "" },
+      { dia: 14, titulo: "Día 14", foto: "dia14.jpg", texto: "Poema del día 14...", extra: "" },
+      { dia: 15, titulo: "Día 15", foto: "dia15.jpg", texto: "Poema del día 15...", extra: "" },
+      { dia: 16, titulo: "Día 16", foto: "dia16.jpg", texto: "Poema del día 16...", extra: "" },
+      { dia: 17, titulo: "Día 17", foto: "dia17.jpg", texto: "Poema del día 17...", extra: "" },
+      { dia: 18, titulo: "Día 18", foto: "dia18.jpg", texto: "Poema del día 18...", extra: "" },
+      { dia: 19, titulo: "Día 19", foto: "dia19.jpg", texto: "Poema del día 19...", extra: "" },
+      { dia: 20, titulo: "Día 20", foto: "dia20.jpg", texto: "Poema del día 20...", extra: "" },
+      { dia: 21, titulo: "Día 21", foto: "dia21.jpg", texto: "Poema del día 21...", extra: "" },
+      { dia: 22, titulo: "Día 22", foto: "dia22.jpg", texto: "Poema del día 22...", extra: "" },
+      { dia: 23, titulo: "Día 23", foto: "dia23.jpg", texto: "Poema del día 23...", extra: "" },
+      { dia: 24, titulo: "Nochebuena", foto: "dia24.jpg", texto: "El último mimo del calendario...", extra: "Te amo, Mon." }
     ];
 
     // 3. Conectamos con el tablero HTML y la memoria del navegador
@@ -432,12 +443,43 @@
       return (hoy.getMonth() === 11 && hoy.getDate() >= dia);
     }
 
-    // 5. Dibujamos las 24 puertas automáticamente
+    // 5. Función del banner superior
+    function actualizarBanner() {
+      const hoy = new Date();
+      const mes = hoy.getMonth(); // 10 = Noviembre, 11 = Diciembre
+      const dia = hoy.getDate();
+
+      const iconoEl = document.getElementById('bannerIcono');
+      const tituloEl = document.getElementById('bannerTitulo');
+      const descEl = document.getElementById('bannerDesc');
+      const statsEl = document.getElementById('bannerStats');
+
+      const disponibles = regalos.filter(r => sePuedeAbrir(r.dia)).length;
+
+      if (mes < 11 && !MODO_PRUEBA) {
+        const faltan = 31 - dia;
+        iconoEl.textContent = "⏳";
+        tituloEl.textContent = `Faltan ${faltan} ${faltan === 1 ? 'día' : 'días'} para que empiece`;
+        descEl.textContent = "La primera puerta se abre el martes, 1 de diciembre. Vuelve ese día, Mon.";
+      } else if (mes === 11 && dia <= 24) {
+        iconoEl.textContent = "✨";
+        tituloEl.textContent = `Hoy es ${dia} de diciembre`;
+        descEl.textContent = `Ya puedes abrir la puertita ${dia} (y las anteriores si te faltó alguna).`;
+      } else {
+        iconoEl.textContent = "🎄";
+        tituloEl.textContent = "¡Todas las cartitas están disponibles!";
+        descEl.textContent = "Puedes volver a leer cualquiera de los 24 mimitos cuando quieras.";
+      }
+
+      statsEl.textContent = `${disponibles} de 24 puertas disponibles · ${abiertos.length} abiertas`;
+    }
+
+    // 6. Dibujamos las 24 puertas automáticamente
     regalos.forEach(regalo => {
       const puerta = document.createElement('div');
       puerta.className = 'puerta';
       puerta.id = `puerta-${regalo.dia}`;
-    
+
       const disponible = sePuedeAbrir(regalo.dia);
       const yaAbierta = abiertos.includes(regalo.dia);
       let estadoTexto = 'Bloqueada';
@@ -459,53 +501,6 @@
         </div>
       `;
 
-function actualizarBanner() {
-   const hoy = new Date();
-   const mes = hoy.getMonth(); // 10 = Noviembre, 11 = Diciembre
-   const dia = hoy.getDate();
-
-   const iconoEl = document.getElementById('bannerIcono');
-   const tituloEl = document.getElementById('bannerTitulo');
-   const descEl = document.getElementById('bannerDesc');
-   const statsEl = document.getElementById('bannerStats');
-
-   const disponibles = regalos.filter(r => sePuedeAbrir(r.dia)).length;
-
-   if (mes < 11) {
-     // Como noviembre tiene 30 días, si hoy es 28: 31 - 28 = 3 días para el 1 de dic
-     const faltan = 31 - dia;
-     iconoEl.textContent = "⏳";
-     tituloEl.textContent = `Faltan ${faltan} ${faltan === 1 ? 'día' : 'días'} para que empiece`;
-     descEl.textContent = "La primera puerta se abre el martes, 1 de diciembre. Vuelve ese día, Mon.";
-   } else if (mes === 11 && dia <= 24) {
-     iconoEl.textContent = "✨";
-     tituloEl.textContent = `Hoy es ${dia} de diciembre`;
-     descEl.textContent = `Ya puedes abrir la puertita ${dia} (y las anteriores si te faltó alguna).`;
-   } else {
-     iconoEl.textContent = "🎄";
-     tituloEl.textContent = "¡Todas las cartitas están disponibles!";
-     descEl.textContent = "Puedes volver a leer cualquiera de los 24 mimitos cuando quieras.";
-   }
-
-   statsEl.textContent = `${disponibles} de 24 puertas disponibles · ${abiertos.length} abiertas`;
- }
-
- // Ejecutamos la función al cargar la página
- actualizarBanner();
- document.getElementById('botonHoy').addEventListener('click', () => {
-   const hoy = new Date();
-   // Si es diciembre (1 al 24), va a ese día; si aún es noviembre, va al día 1
-   const diaObjetivo = (hoy.getMonth() === 11 && hoy.getDate() >= 1 && hoy.getDate() <= 24) ? hoy.getDate() : 1;
-   const tarjeta = document.getElementById(`puerta-${diaObjetivo}`);
-
-   if (tarjeta) {
-     tarjeta.scrollIntoView({ behavior: 'smooth', block: 'center' });
-     tarjeta.classList.remove('resaltada');
-     void tarjeta.offsetWidth; // Reinicia la animación si le pica dos veces
-     tarjeta.classList.add('resaltada');
-   }
- });
-
       puerta.addEventListener('click', () => {
         if (!disponible) {
           const aviso = document.getElementById('aviso');
@@ -513,8 +508,27 @@ function actualizarBanner() {
           setTimeout(() => aviso.classList.remove('visible'), 2500);
           return;
         }
+
         document.getElementById('cartaDia').textContent = `${regalo.dia} de diciembre`;
         document.getElementById('cartaTitulo').textContent = regalo.titulo;
+
+        const fotoEl = document.getElementById('cartaFoto');
+        const videoEl = document.getElementById('cartaVideo');
+
+        fotoEl.style.display = 'none';
+        videoEl.style.display = 'none';
+        videoEl.pause();
+
+        if (regalo.foto && regalo.foto.trim() !== "") {
+          if (regalo.foto.toLowerCase().endsWith('.mp4')) {
+            videoEl.src = regalo.foto;
+            videoEl.style.display = 'block';
+          } else {
+            fotoEl.src = regalo.foto;
+            fotoEl.style.display = 'block';
+          }
+        }
+
         document.getElementById('cartaTexto').textContent = regalo.texto;
 
         const extraEl = document.getElementById('cartaExtra');
@@ -529,22 +543,44 @@ function actualizarBanner() {
           puerta.classList.remove('disponible');
           puerta.classList.add('abierta');
           puerta.querySelector('.etiqueta').textContent = 'Abierta';
+          actualizarBanner();
         }
       });
 
       tablero.appendChild(puerta);
     });
 
-    // 6. Cerrar la carta con el botón o dando clic fuera
+    // Actualizamos el banner inicial
+    actualizarBanner();
+
+    // 7. Botón "Ir al día de hoy"
+    document.getElementById('botonHoy').addEventListener('click', () => {
+      const hoy = new Date();
+      const diaObjetivo = (hoy.getMonth() === 11 && hoy.getDate() >= 1 && hoy.getDate() <= 24) ? hoy.getDate() : 1;
+      const tarjeta = document.getElementById(`puerta-${diaObjetivo}`);
+
+      if (tarjeta) {
+        tarjeta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        tarjeta.classList.remove('resaltada');
+        void tarjeta.offsetWidth;
+        tarjeta.classList.add('resaltada');
+      }
+    });
+
+    // 8. Cerrar la carta con el botón o dando clic fuera (pausando video si hay)
     document.getElementById('botonCerrar').addEventListener('click', () => {
       fondoCarta.classList.remove('activa');
+      document.getElementById('cartaVideo').pause();
     });
 
     fondoCarta.addEventListener('click', (e) => {
-      if (e.target === fondoCarta) fondoCarta.classList.remove('activa');
+      if (e.target === fondoCarta) {
+        fondoCarta.classList.remove('activa');
+        document.getElementById('cartaVideo').pause();
+      }
     });
 
-    // 7. Animación suave de nieve
+    // 9. Animación suave de nieve
     const canvas = document.getElementById('nieve');
     const ctx = canvas.getContext('2d');
     let ancho, alto, copos;
@@ -586,4 +622,3 @@ function actualizarBanner() {
 
 </body>
 </html>
-
